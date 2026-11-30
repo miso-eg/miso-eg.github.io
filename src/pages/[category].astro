@@ -63,7 +63,7 @@ const authors = [...new Set(works.flatMap(work => work.data.tags.filter(tag => t
     };
     form.addEventListener('submit', event => event.preventDefault());
     form.addEventListener('change', applyFilters);
-    form.addEventListener('reset', () => queueMicrotask(applyFilters));
+    form.addEventListener('reset', () => setTimeout(applyFilters, 0));
     applyFilters();
   }
 </script>
