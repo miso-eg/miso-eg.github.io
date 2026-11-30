@@ -6,6 +6,6 @@ date: 2026-10-25
 order: 1
 tags: [朗読, 短編小説]
 url: https://miso-bookshelf.miso-eg.workers.dev/#
-image: /images/miso-bookshelf.png
-imageAlt: 本を読むみそと、みその本棚の紹介。
+image: /images/miso-bookshelf-reading.webp
+imageAlt: 本棚と観葉植物に囲まれた部屋で、緑の本を読むみそ。
 ---
