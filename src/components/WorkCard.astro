@@ -3,14 +3,14 @@ import type { CollectionEntry } from 'astro:content';
 import { workPath } from '../lib/works';
 interface Props { work: CollectionEntry<'works'>; }
 const { work } = Astro.props;
-const isHandDrawnGift = work.data.category === 'gallery' && work.data.tags.includes('いただきもの') && work.data.tags.includes('手描き');
+const isHandDrawn = work.data.category === 'gallery' && work.data.tags.includes('手描き');
 const isTool = work.data.category === 'tools';
 const isLine = work.data.category === 'line';
 const isService = work.data.category === 'service';
 const href = (isTool || isLine || isService) && work.data.url ? work.data.url : workPath(work.id);
 const symbols: Record<string,string> = {service:'◇',tools:'✳',gallery:'▧',line:'☺',music:'♫',other:'◇',document:'▤'};
 ---
-<article data-gallery-tags={work.data.category === 'gallery' ? JSON.stringify(work.data.tags) : undefined} class:list={[`work-card tone-${work.data.order % 4}`, { 'hand-drawn-gift': isHandDrawnGift }]}>
+<article data-gallery-tags={work.data.category === 'gallery' ? JSON.stringify(work.data.tags) : undefined} class:list={[`work-card tone-${work.data.order % 4}`, { 'hand-drawn': isHandDrawn }]}>
   <a class="card-link" href={href}>
     <div class:list={['card-art', { 'full-art': work.data.image && ['document', 'gallery'].includes(work.data.category) }]} aria-hidden="true">{work.data.image ? <img draggable={work.data.category === 'gallery' ? 'false' : undefined} style={work.data.category === 'gallery' ? 'pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none' : undefined} src={work.data.image} alt="" loading="lazy" /> : <><span class="art-orbit"></span><span class="art-symbol">{symbols[work.data.category]}</span><span class="art-caption">{work.data.category.toUpperCase()} / {String(work.data.order).padStart(2,'0')}</span></>}</div>
     <div class="card-content"><div class="tags">{work.data.tags.map(tag => <span>{tag}</span>)}</div><h3>{work.data.title}<span aria-hidden="true">↗</span></h3><p>{work.data.description}</p><span class="card-more">{isTool ? 'ツールを開く' : isLine ? 'LINE STOREで見る' : isService ? 'サービスを開く' : '詳しく見る'} <span aria-hidden="true">→</span></span></div>
@@ -19,9 +19,10 @@ const symbols: Record<string,string> = {service:'◇',tools:'✳',gallery:'▧',
 
 <style>
   .work-card[hidden] { display: none; }
-  .work-card.hand-drawn-gift { background: #f0f5ec; border-color: #bdcfb7; }
-  .hand-drawn-gift .card-art.full-art { background: #e4eddf; }
-  .hand-drawn-gift .tags span { background: #f8fbf5; border-color: #bdcfb7; }
+  .work-card.hand-drawn { background: #e3efdc; border: 2px solid #769866; box-shadow: 0 3px 12px #52744018; }
+  .hand-drawn .card-content { border-top: 4px solid #769866; }
+  .hand-drawn .card-art.full-art { background: #d2e3c8; }
+  .hand-drawn .tags span { background: #f4faef; border-color: #9ab18c; color: #36532b; }
   .card-art.full-art {
     height: auto;
     aspect-ratio: 3 / 4;
