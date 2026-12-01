@@ -17,7 +17,6 @@ const sections = categories.map(category => ({
       <div><p class="eyebrow">{category.label}</p><h2>{category.slug === 'tools' ? 'ツール一覧' : category.name}</h2></div>
       <a class="text-link" href={`/${category.slug}/`} aria-label={`${category.label}をすべて見る`}>すべて見る →</a>
     </div>
-    <p class="section-intro">{category.description}</p>
     {category.items.length > 0
       ? <div class="work-grid" data-random-preview={category.random ? '' : undefined}>
           {(category.random ? category.items.slice(0, 4) : category.items).map(work => <WorkCard work={work} />)}
