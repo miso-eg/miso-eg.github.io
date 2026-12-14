@@ -37,8 +37,11 @@ body:not(.home-page) { padding-top: 96px; }
 .skip-link { z-index: 40; }
 @media (max-width: 680px) { body:not(.home-page) { padding-top: 85px; } }
 
-/* Give the revealed header a wider footprint than the content column. */
-.header.is-scrolled { width: min(1280px, calc(100% - 32px)); }
+/* Extend only the background; keep the content aligned to its original column. */
+.header.is-scrolled {
+  width: 100%;
+  padding-inline: max(24px, calc((100% - 1120px) / 2));
+}
 @media (max-width: 680px) {
-  .header.is-scrolled { width: calc(100% - 20px); padding-inline: 8px; }
+  .header.is-scrolled { padding-inline: 18px; }
 }
