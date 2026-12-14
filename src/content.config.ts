@@ -10,6 +10,7 @@ const works = defineCollection({
     order: z.number().default(100), tags: z.array(z.string()).default([]),
     url: safeLink.optional(), repository: z.string().url().optional(),
     image: z.string().regex(/^\/(?!\/)/).optional(), imageAlt: z.string().optional(),
+    imageButton: z.string().regex(/^\/(?!\/)/).optional(),
     audio: z.string().regex(/^\/(?!\/)/).optional(),
     pageImages: z.array(z.object({ title: z.string(), src: z.string().regex(/^\/(?!\/)/) })).optional(),
   }),
