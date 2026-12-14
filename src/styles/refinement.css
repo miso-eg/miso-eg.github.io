@@ -17,3 +17,22 @@
 .home-page .mobile-nav nav a:hover { color: #915236; }
 @media (max-width: 1000px) and (min-width: 681px) { .desktop-nav { gap: 11px; font-size: .59rem; } }
 @media (max-width: 680px) { .header { min-height: 85px; } .section { padding-block: 40px; } .section-heading { margin-bottom: 22px; padding-bottom: 14px; } }
+
+/* Keep the original header space on inner pages; home overlays the cover. */
+body:not(.home-page) { padding-top: 96px; }
+.header, .home-page .header {
+  position: fixed; inset: 0 0 auto; z-index: 30;
+  transition: transform .25s ease, background-color .25s ease, box-shadow .25s ease;
+  background: var(--paper);
+}
+.home-page .header { background: transparent; }
+.header.is-hidden { transform: translateY(calc(-100% - 2px)); }
+.header.is-scrolled, .home-page .header.is-scrolled {
+  background: #faf8f2f5; color: var(--ink); border-bottom-color: var(--line);
+  box-shadow: 0 5px 22px #30483e12; backdrop-filter: blur(14px);
+}
+.home-page .header.is-scrolled .desktop-nav a[aria-current=page]:after { background: var(--ink); }
+.home-page .header.is-scrolled a:hover { color: #915236; }
+.home-page .header.is-scrolled .brand-character { border-color: var(--line); }
+.skip-link { z-index: 40; }
+@media (max-width: 680px) { body:not(.home-page) { padding-top: 85px; } }

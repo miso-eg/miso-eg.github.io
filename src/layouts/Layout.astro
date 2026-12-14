@@ -25,7 +25,7 @@ const nav = [{slug: '', label: 'HOME'}, {slug: 'about', label: 'PROFILE'}, ...ca
   </head>
   <body class:list={[{ 'home-page': home }]}>
     <a class="skip-link" href="#main">本文へ移動</a>
-    <header class="header wrap">
+    <header class="header wrap" data-scroll-header>
       <a class="brand" href="/" aria-label="みそのホームページ HOME"><img class="brand-character" src="/images/miso-illustration.jpg" alt="" width="52" height="52" /><span>みその<span class="brand-small">ホームページ</span></span></a>
       <details class="mobile-nav"><summary>MENU <span aria-hidden="true">＋</span></summary><nav aria-label="モバイルナビゲーション">{nav.map(item => <a href={`/${item.slug}${item.slug ? '/' : ''}`} aria-current={pathname === `/${item.slug}${item.slug ? '/' : ''}` ? 'page' : undefined}>{item.label}</a>)}</nav></details>
       <nav class="desktop-nav" aria-label="メインナビゲーション">{nav.map(item => <a href={`/${item.slug}${item.slug ? '/' : ''}`} aria-current={pathname === `/${item.slug}${item.slug ? '/' : ''}` ? 'page' : undefined}>{item.label}</a>)}</nav>
@@ -34,3 +34,42 @@ const nav = [{slug: '', label: 'HOME'}, {slug: 'about', label: 'PROFILE'}, ...ca
     <footer class="footer wrap"><a class="footer-title" href="/">みそのホームページ</a><div class="footer-links">{site.socials.map(s => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}</div><small>© {new Date().getUTCFullYear()} miso</small></footer>
   </body>
 </html>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-scroll-header]');
+  if (header) {
+    const menu = header.querySelector<HTMLDetailsElement>('.mobile-nav');
+    let previousY = Math.max(0, window.scrollY);
+    let travel = 0;
+    let direction = 0;
+    let pending = false;
+    const updateHeader = () => {
+      const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+      const delta = y - previousY;
+      const nextDirection = Math.sign(delta);
+      if (nextDirection !== 0 && nextDirection !== direction) travel = 0;
+      if (nextDirection !== 0) direction = nextDirection;
+      travel += Math.abs(delta);
+      header.classList.toggle('is-scrolled', y > header.offsetHeight);
+      if (y <= header.offsetHeight || menu?.open || header.contains(document.activeElement)) {
+        header.classList.remove('is-hidden');
+      } else if (travel >= 10) {
+        header.classList.toggle('is-hidden', direction > 0);
+        travel = 0;
+      }
+      previousY = y;
+      pending = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(updateHeader);
+      }
+    }, { passive: true });
+    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+    menu?.addEventListener('toggle', () => {
+      if (menu.open) header.classList.remove('is-hidden');
+    });
+    updateHeader();
+  }
+</script>
