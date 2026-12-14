@@ -1,0 +1,19 @@
+/* Shared spacing and navigation; the home cover has its own image treatment. */
+:root { --paper: #faf8f2; --line: #dedfd5; }
+.header { min-height: 96px; }
+.brand { font-size: 1rem; letter-spacing: .04em; }
+.brand-small { font-size: .62rem; letter-spacing: .12em; margin-top: 4px; }
+.desktop-nav { gap: 22px; font-size: .64rem; letter-spacing: .1em; }
+.section { padding-block: 64px; }
+.section-heading { margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.section-heading .eyebrow { color: #7b826e; letter-spacing: .22em; }
+.section-heading h2 { font-weight: 500; font-family: 'Yu Mincho', 'Hiragino Mincho ProN', serif; }
+.work-card { border-radius: 16px; }
+.home-page .header { position: absolute; inset: 0 0 auto; z-index: 20; color: #fffdf7; border-bottom-color: #ffffff38; }
+.home-page .brand-character { border-color: #ffffff70; }
+.home-page .desktop-nav a[aria-current=page]:after { background: #fffdf7; height: 1px; }
+.home-page .header a:hover { color: #fff; }
+.home-page .mobile-nav nav { color: var(--ink); }
+.home-page .mobile-nav nav a:hover { color: #915236; }
+@media (max-width: 1000px) and (min-width: 681px) { .desktop-nav { gap: 11px; font-size: .59rem; } }
+@media (max-width: 680px) { .header { min-height: 85px; } .section { padding-block: 40px; } .section-heading { margin-bottom: 22px; padding-bottom: 14px; } }
