@@ -36,3 +36,9 @@ body:not(.home-page) { padding-top: 96px; }
 .home-page .header.is-scrolled .brand-character { border-color: var(--line); }
 .skip-link { z-index: 40; }
 @media (max-width: 680px) { body:not(.home-page) { padding-top: 85px; } }
+
+/* Give the revealed header a wider footprint than the content column. */
+.header.is-scrolled { width: min(1280px, calc(100% - 32px)); }
+@media (max-width: 680px) {
+  .header.is-scrolled { width: calc(100% - 20px); padding-inline: 8px; }
+}
