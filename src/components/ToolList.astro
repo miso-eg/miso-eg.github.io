@@ -1,21 +1,43 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import WorkCard from './WorkCard.astro';
+import { workPath } from '../lib/works';
 interface Props { works: CollectionEntry<'works'>[]; }
 const { works } = Astro.props;
 const buttons = works.filter(work => work.data.imageButton);
 const cards = works.filter(work => !work.data.imageButton);
 ---
 <div class="tool-groups">
-  {buttons.length > 0 && <div class="tool-buttons" role="group" aria-label="画像ボタン">{buttons.map(work => <WorkCard work={work} />)}</div>}
+  {buttons.length > 0 && <div class="tool-buttons" role="group" aria-label="画像ボタンと概要">
+    {buttons.map(work => <article class="tool-row">
+      <a class="image-button" href={work.data.url || workPath(work.id)} target="_blank" rel="noopener noreferrer" aria-label={`${work.data.title}を開く`}>
+        <img src={work.data.imageButton} alt={work.data.title} width="1734" height="907" loading="lazy" />
+      </a>
+      <div class="summary">
+        <h3>{work.data.title}</h3>
+        <p>{work.data.description}</p>
+        <a class="open-link" href={work.data.url || workPath(work.id)} target="_blank" rel="noopener noreferrer" aria-label={`${work.data.title}を開く`}>開く <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>)}
+  </div>}
   {cards.length > 0 && <div class="work-grid" role="group" aria-label="カード">{cards.map(work => <WorkCard work={work} />)}</div>}
 </div>
 <style>
   .tool-groups { display: grid; gap: 40px; }
-  .tool-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  @media (max-width: 900px) { .tool-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tool-buttons { display: grid; }
+  .tool-row { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 44px; align-items: center; padding: 28px 0; border-bottom: 1px solid #e2e3d9; }
+  .image-button { display: block; overflow: hidden; border-radius: 12px; box-shadow: 0 3px 14px #30483e10; transition: transform .2s; }
+  .image-button:hover { transform: translateY(-3px); }
+  .image-button img { display: block; width: 100%; height: auto; }
+  .summary h3 { font-size: 18px; font-weight: 600; line-height: 1.6; margin: 0 0 12px; }
+  .summary p { font-size: 14px; line-height: 2; max-width: 580px; margin: 0 0 16px; color: var(--muted); }
+  .open-link { display: inline-flex; gap: 28px; align-items: center; font-size: 12px; text-decoration: none; border-bottom: 1px solid #9ca88f; padding: 5px 0; }
+  .open-link span { font-size: 17px; }
   @media (max-width: 680px) {
-    .tool-buttons { grid-template-columns: 1fr; gap: 20px; width: min(100%, 320px); }
+    .tool-row { grid-template-columns: 1fr; gap: 20px; padding: 24px 0; }
+    .image-button { width: min(100%, 320px); }
+    .summary h3 { font-size: 17px; }
+    .summary p { font-size: 13px; }
     .tool-groups { gap: 30px; }
   }
 </style>
