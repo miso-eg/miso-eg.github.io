@@ -1,7 +1,7 @@
 ---
 title: ギフトコイン当てゲーム
 description: TikTokギフトのコイン数、いくつだっけ？ クイズで楽しくチャレンジ。
-category: tools
+category: other
 date: 2026-10-15
 order: 3
 tags: [TikTok LIVE, ゲーム]

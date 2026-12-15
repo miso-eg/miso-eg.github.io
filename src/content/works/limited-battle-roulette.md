@@ -1,7 +1,7 @@
 ---
 title: 限定バトル ルール抽選
 description: 人・コイン・ギフトの縛りをカテゴリ別に抽選。限定バトルのルール決めに。
-category: tools
+category: other
 date: 2026-10-15
 order: 4
 tags: [TikTok LIVE, バトル]
