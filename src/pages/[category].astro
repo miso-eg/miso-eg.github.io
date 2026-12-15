@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ToolList from '../components/ToolList.astro';
 import WorkCard from '../components/WorkCard.astro';
 import { categories } from '../data/site';
 import { publishedWorks } from '../lib/works';
@@ -16,7 +17,7 @@ const authors = [...new Set(works.flatMap(work => work.data.tags.filter(tag => t
 </div>
 <div class="filter-summary"><p id="gallery-count" role="status" aria-live="polite">{works.length}件表示 / 全{works.length}件</p><button type="reset">絞り込みをリセット</button></div>
 </form>}
-{works.length ? <div class="work-grid" id={category.slug === "gallery" ? "gallery-grid" : undefined} data-random-order={["gallery", "document"].includes(category.slug) ? "" : undefined}>{works.map(work=><WorkCard work={work}/>)}</div> : <div class="empty-state"><span aria-hidden="true">{category.icon}</span><h2>これから、少しずつ。</h2><p>作品を公開したら、ここに追加していきます。</p><a class="text-link" href="/tools/">公開中のツールを見てみる →</a></div>}{category.slug === "gallery" && <p id="gallery-empty" class="filter-empty" hidden>条件に合う画像がありません。条件を変えるか、絞り込みをリセットしてください。</p>}</section></Layout>
+{works.length ? category.slug === 'tools' ? <ToolList works={works} /> : <div class="work-grid" id={category.slug === "gallery" ? "gallery-grid" : undefined} data-random-order={["gallery", "document"].includes(category.slug) ? "" : undefined}>{works.map(work=><WorkCard work={work}/>)}</div> : <div class="empty-state"><span aria-hidden="true">{category.icon}</span><h2>これから、少しずつ。</h2><p>作品を公開したら、ここに追加していきます。</p><a class="text-link" href="/tools/">公開中のツールを見てみる →</a></div>}{category.slug === "gallery" && <p id="gallery-empty" class="filter-empty" hidden>条件に合う画像がありません。条件を変えるか、絞り込みをリセットしてください。</p>}</section></Layout>
 
 <style>
 .gallery-notice { margin-bottom: 28px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
