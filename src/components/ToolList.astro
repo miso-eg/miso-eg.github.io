@@ -7,8 +7,8 @@ const buttons = works.filter(work => work.data.imageButton);
 const cards = works.filter(work => !work.data.imageButton);
 ---
 <div class="tool-groups">
-  {buttons.length > 0 && <div class="tool-buttons" role="group" aria-label="ツールの画像ボタン">{buttons.map(work => <WorkCard work={work} />)}</div>}
-  {cards.length > 0 && <div class="work-grid" role="group" aria-label="ツールのカード">{cards.map(work => <WorkCard work={work} />)}</div>}
+  {buttons.length > 0 && <div class="tool-buttons" role="group" aria-label="画像ボタン">{buttons.map(work => <WorkCard work={work} />)}</div>}
+  {cards.length > 0 && <div class="work-grid" role="group" aria-label="カード">{cards.map(work => <WorkCard work={work} />)}</div>}
 </div>
 <style>
   .tool-groups { display: grid; gap: 40px; }

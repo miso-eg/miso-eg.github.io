@@ -5,7 +5,7 @@ interface Props { work: CollectionEntry<'works'>; }
 const { work } = Astro.props;
 const isHandDrawn = work.data.category === 'gallery' && work.data.tags.includes('手描き');
 const isTool = work.data.category === 'tools';
-const isImageButton = isTool && Boolean(work.data.imageButton);
+const isImageButton = ['tools', 'service'].includes(work.data.category) && Boolean(work.data.imageButton);
 const isLine = work.data.category === 'line';
 const isService = work.data.category === 'service';
 const href = (isTool || isLine || isService) && work.data.url ? work.data.url : workPath(work.id);
