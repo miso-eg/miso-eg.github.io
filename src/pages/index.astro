@@ -70,7 +70,8 @@ const sections = categories.map(category => ({
     .cover-copy { bottom: 14%; }
     #profile { margin-block: 64px 24px; }
     .profile-feature { grid-template-columns: 1fr; }
-    .profile-portrait { min-height: 0; aspect-ratio: 4 / 3; }
+    .profile-portrait { min-height: 0; }
+    .profile-portrait img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
     .profile-story { padding: 30px 24px 34px; }
     .profile-story h2 { margin-bottom: 26px; }
     .profile-description { max-width: none; margin-bottom: 22px; }
