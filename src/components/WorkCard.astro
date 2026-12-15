@@ -11,7 +11,7 @@ const isService = work.data.category === 'service';
 const href = (isTool || isLine || isService) && work.data.url ? work.data.url : workPath(work.id);
 const symbols: Record<string,string> = {service:'◇',tools:'✳',gallery:'▧',line:'☺',music:'♫',other:'◇',document:'▤'};
 ---
-<article data-gallery-tags={work.data.category === 'gallery' ? JSON.stringify(work.data.tags) : undefined} class:list={[`work-card tone-${work.data.order % 4}`, { 'hand-drawn': isHandDrawn, 'image-button-card': isImageButton, 'compact-tool': isTool && !isImageButton }]}>
+<article data-gallery-tags={work.data.category === 'gallery' ? JSON.stringify(work.data.tags) : undefined} class:list={[`work-card tone-${work.data.order % 4}`, { 'hand-drawn': isHandDrawn, 'image-button-card': isImageButton }]}>
   {isImageButton ? <a class="image-button-link" href={href} aria-label={`${work.data.title}を開く`}><img src={work.data.imageButton} alt={work.data.title} loading="lazy" width="1734" height="907" /></a> : <a class="card-link" href={href}>
     <div class:list={['card-art', { 'full-art': work.data.image && ['document', 'gallery'].includes(work.data.category) }]} aria-hidden="true">{work.data.image ? <img draggable={work.data.category === 'gallery' ? 'false' : undefined} style={work.data.category === 'gallery' ? 'pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none' : undefined} src={work.data.image} alt="" loading="lazy" /> : <><span class="art-orbit"></span><span class="art-symbol">{symbols[work.data.category]}</span><span class="art-caption">{work.data.category.toUpperCase()} / {String(work.data.order).padStart(2,'0')}</span></>}</div>
     <div class="card-content"><div class="tags">{work.data.tags.map(tag => <span>{tag}</span>)}</div><h3>{work.data.title}<span aria-hidden="true">↗</span></h3><p>{work.data.description}</p><span class="card-more">{isTool ? 'ツールを開く' : isLine ? 'LINE STOREで見る' : isService ? 'サービスを開く' : '詳しく見る'} <span aria-hidden="true">→</span></span></div>
@@ -19,19 +19,6 @@ const symbols: Record<string,string> = {service:'◇',tools:'✳',gallery:'▧',
 </article>
 
 <style>
-  .compact-tool .card-art { height: 120px; }
-  .compact-tool .card-content { padding: 16px; }
-  .compact-tool h3 { font-size: .93rem; }
-  .compact-tool .card-content p { font-size: .78rem; line-height: 1.8; }
-  .compact-tool .card-more { font-size: .73rem; }
-  @media (max-width: 680px) {
-    .compact-tool .card-art { height: 100px; }
-    .compact-tool .card-content { padding: 12px; }
-    .compact-tool h3 { font-size: .85rem; }
-    .compact-tool .tags { gap: 4px; flex-wrap: wrap; }
-    .compact-tool .tags span { font-size: .58rem; padding: 3px 5px; }
-  }
-
   .work-card.image-button-card { align-self: start; background: transparent; border: 0; border-radius: 12px; overflow: visible; }
   .image-button-link { display: block; overflow: hidden; border-radius: 12px; box-shadow: 0 3px 14px #30483e10; }
   .image-button-link img { display: block; width: 100%; height: auto; }
