@@ -1,0 +1,88 @@
+<div class="puzzle-viewer">
+  <form id="puzzle-unlock" class="unlock-panel">
+    <label for="puzzle-password">閲覧パスワード</label>
+    <div class="password-row"><input id="puzzle-password" type="password" autocomplete="off" required /><button type="submit">ページを開く</button></div>
+    <p id="puzzle-status" role="status" aria-live="polite"></p>
+  </form>
+  <div id="puzzle-content" hidden><button type="button" id="puzzle-lock">ページを閉じる</button><nav aria-label="問題一覧" class="question-nav">{[1,2,3,4,5].map(n=><a href={`#question-${n}`}>問題 {n}</a>)}</nav><div id="puzzle-questions"></div></div>
+  <dialog id="puzzle-confirm" aria-labelledby="puzzle-confirm-title"><h2 id="puzzle-confirm-title">表示しますか？</h2><p id="puzzle-confirm-message"></p><form method="dialog"><button value="cancel" autofocus>キャンセル</button><button value="show">表示する</button></form></dialog>
+</div>
+<script>
+  type Question = {number:number; image:string; hints:string[]; answer:string|null};
+  const form = document.querySelector<HTMLFormElement>('#puzzle-unlock')!;
+  const password = document.querySelector<HTMLInputElement>('#puzzle-password')!;
+  const status = document.querySelector<HTMLElement>('#puzzle-status')!;
+  const content = document.querySelector<HTMLElement>('#puzzle-content')!;
+  const questions = document.querySelector<HTMLElement>('#puzzle-questions')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#puzzle-confirm')!;
+  if (form && password && status && content && questions && dialog) {
+  let pending: {target:HTMLElement; text:string; button:HTMLButtonElement}|null = null;
+  const bytes = (text:string) => Uint8Array.from(atob(text), c=>c.charCodeAt(0));
+  async function decryptQuestion(n:number, secret:string):Promise<Question> {
+    const response = await fetch(`/puzzles/20270102/question-${n}.json`);
+    if (!response.ok) throw new Error('network');
+    const data = await response.json();
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:bytes(data.salt), iterations:data.iterations, hash:'SHA-256'}, material, {name:'AES-GCM',length:256}, false, ['decrypt']);
+    const plaintext = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(data.iv)}, key, bytes(data.ciphertext));
+    return JSON.parse(new TextDecoder().decode(plaintext));
+  }
+  function renderQuestion(question:Question) {
+    const section = document.createElement('section'); section.className='puzzle-question'; section.id=`question-${question.number}`;
+    const heading = document.createElement('h2'); heading.textContent=`問題 ${question.number}`;
+    const image = document.createElement('img'); image.src=question.image; image.alt=`20270102_謎解きサンプル 問題${question.number}`; image.width=1414; image.height=2000;
+    section.append(heading,image);
+    const controls = document.createElement('div'); controls.className='reveal-controls';
+    function reveal(label:string, text:string|null) {
+      const button = document.createElement('button'); button.type='button'; button.textContent=text ? label : `${label}（準備中）`; button.disabled=!text;
+      const target = document.createElement('div'); target.className='reveal-text'; target.hidden=true; target.id=`${section.id}-reveal-${controls.children.length}`;
+      button.setAttribute('aria-controls',target.id); button.setAttribute('aria-expanded','false');
+      button.addEventListener('click',()=>{
+        if (!target.hidden) { target.hidden=true; button.setAttribute('aria-expanded','false'); return; }
+        if (!text) return;
+        pending={target,text,button};
+        document.querySelector('#puzzle-confirm-message')!.textContent=`問題${question.number}の${label}を表示します。よろしいですか？`;
+        dialog.returnValue=''; dialog.showModal();
+      });
+      controls.append(button,target);
+    }
+    if (question.hints.length) question.hints.forEach((text,i)=>reveal(`ヒント ${i+1}`,text));
+    else reveal('ヒント',null);
+    reveal('答え',question.answer);
+    section.append(controls); return section;
+  }
+  dialog.addEventListener('close',()=>{ if (dialog.returnValue==='show' && pending) {pending.target.textContent=pending.text; pending.target.hidden=false;pending.button.setAttribute('aria-expanded','true');} pending=null; });
+  form.addEventListener('submit',async event=>{
+    event.preventDefault(); const submit=form.querySelector('button')!; submit.disabled=true; status.textContent='ページを開いています…';
+    const secret=password.value;
+    try {
+      const first=await decryptQuestion(1,secret); const all=[first];
+      for (let n=2;n<=5;n++) all.push(await decryptQuestion(n,secret));
+      questions.replaceChildren(...all.map(renderQuestion)); password.value=''; status.textContent=''; form.hidden=true; content.hidden=false;
+      document.querySelector<HTMLButtonElement>('#puzzle-lock')!.focus();
+    } catch { status.textContent='パスワードが違うか、読み込みに失敗しました。もう一度お試しください。'; }
+    finally {submit.disabled=false;}
+  });
+  document.querySelector('#puzzle-lock')!.addEventListener('click',()=>{questions.replaceChildren(); content.hidden=true;form.hidden=false;password.value='';password.focus();});
+  }
+</script>
+<style is:global>
+  .puzzle-viewer { margin-block:28px; }
+  .unlock-panel { padding:24px; border:1px solid var(--line); border-radius:12px; }
+  .unlock-panel label {display:block;margin-bottom:12px;font-weight:600;}
+  .password-row {display:flex;gap:12px;flex-wrap:wrap;}
+  .password-row input {min-width:0;flex:1;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;}
+  .puzzle-viewer button {padding:11px 18px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer;}
+  .puzzle-viewer button:disabled {opacity:.55;cursor:default;}
+  .puzzle-viewer [hidden] {display:none!important;}
+  .question-nav {display:flex;flex-wrap:wrap;gap:16px;margin-block:24px;}
+  .puzzle-question {margin-block:40px;scroll-margin-top:110px;}
+  .puzzle-question img {display:block;width:100%;height:auto;max-height:none;border-radius:8px;}
+  .reveal-controls {display:grid;gap:12px;margin-top:20px;}
+  .reveal-text {padding:20px;background:#edf1e6;border-radius:8px;white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;}
+  #puzzle-confirm {width:min(440px,calc(100% - 36px));padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);}
+  #puzzle-confirm::backdrop {background:#19231dcc;}
+  #puzzle-confirm h2 {font-size:1.25rem;}
+  #puzzle-confirm form {display:flex;justify-content:flex-end;gap:12px;}
+  #puzzle-confirm button[value=show] {background:var(--ink);color:white;}
+</style>

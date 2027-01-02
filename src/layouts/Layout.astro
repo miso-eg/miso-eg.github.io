@@ -4,8 +4,8 @@ import '../styles/mobile-fix.css';
 import '../styles/character.css';
 import '../styles/refinement.css';
 import { site, categories } from '../data/site';
-interface Props { title?: string; description?: string; home?: boolean; }
-const { title, description = site.description, home = false } = Astro.props;
+interface Props { title?: string; description?: string; home?: boolean; noindex?: boolean; }
+const { title, description = site.description, home = false, noindex = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const nav = [{slug: '', label: 'HOME'}, {slug: 'about', label: 'PROFILE'}, ...categories];
 ---
@@ -15,6 +15,7 @@ const nav = [{slug: '', label: 'HOME'}, {slug: 'about', label: 'PROFILE'}, ...ca
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | ${site.name}` : site.name}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive" />}
     <link rel="canonical" href={new URL(pathname, Astro.site)} />
     <meta property="og:title" content={title ? `${title} | ${site.name}` : site.name} />
     <meta property="og:description" content={description} /><meta property="og:type" content="website" />
