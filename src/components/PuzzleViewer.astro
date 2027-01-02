@@ -8,7 +8,8 @@
   <dialog id="puzzle-confirm" aria-labelledby="puzzle-confirm-title"><h2 id="puzzle-confirm-title">表示しますか？</h2><p id="puzzle-confirm-message"></p><form method="dialog"><button value="cancel" autofocus>キャンセル</button><button value="show">表示する</button></form></dialog>
 </div>
 <script>
-  type Question = {number:number; image:string; hints:string[]; answer:string|null};
+  import { isPuzzleAnswerCorrect } from '../lib/puzzle-answers';
+  type Question = {number:number; image:string; hints:string[]; answer:string|null; aliases?:string[]};
   const form = document.querySelector<HTMLFormElement>('#puzzle-unlock')!;
   const password = document.querySelector<HTMLInputElement>('#puzzle-password')!;
   const status = document.querySelector<HTMLElement>('#puzzle-status')!;
@@ -32,6 +33,24 @@
     const heading = document.createElement('h2'); heading.textContent=`問題 ${question.number}`;
     const image = document.createElement('img'); image.src=question.image; image.alt=`20270102_謎解きサンプル 問題${question.number}`; image.width=1414; image.height=2000;
     section.append(heading,image);
+    if (question.answer) {
+      const answerForm = document.createElement('form'); answerForm.className='answer-form';
+      const label = document.createElement('label'); label.htmlFor=`${section.id}-answer`; label.textContent='答えを入力';
+      const row = document.createElement('div'); row.className='answer-row';
+      const input = document.createElement('input'); input.id=label.htmlFor; input.type='text'; input.autocomplete='off'; input.spellcheck=false; input.required=true;
+      const submit = document.createElement('button'); submit.type='submit'; submit.textContent='回答する';
+      const result = document.createElement('p'); result.className='answer-result'; result.id=`${section.id}-result`; result.setAttribute('role','status'); result.setAttribute('aria-live','polite');
+      input.setAttribute('aria-describedby',result.id);
+      row.append(input,submit); answerForm.append(label,row,result);
+      answerForm.addEventListener('submit',event=>{
+        event.preventDefault();
+        const correct=isPuzzleAnswerCorrect(input.value,question.answer!,question.aliases || []);
+        result.textContent=correct ? '正解です！' : '残念、まだ正解ではありません。もう一度考えてみましょう。';
+        result.dataset.correct=String(correct);
+      });
+      input.addEventListener('input',()=>{result.textContent='';delete result.dataset.correct;});
+      section.append(answerForm);
+    }
     const controls = document.createElement('div'); controls.className='reveal-controls';
     function reveal(label:string, text:string|null) {
       const button = document.createElement('button'); button.type='button'; button.textContent=text ? label : `${label}（準備中）`; button.disabled=!text;
@@ -51,7 +70,18 @@
     reveal('答え',question.answer);
     section.append(controls); return section;
   }
-  dialog.addEventListener('close',()=>{ if (dialog.returnValue==='show' && pending) {pending.target.textContent=pending.text; pending.target.hidden=false;pending.button.setAttribute('aria-expanded','true');} pending=null; });
+  function setRevealText(target:HTMLElement, text:string) {
+    target.replaceChildren();
+    const links = /https:\/\/[^\s）)<>]+/g;
+    let from=0;
+    for (const match of text.matchAll(links)) {
+      target.append(document.createTextNode(text.slice(from,match.index)));
+      const link=document.createElement('a');link.href=match[0];link.textContent=match[0];link.target='_blank';link.rel='noopener noreferrer';
+      target.append(link);from=match.index!+match[0].length;
+    }
+    target.append(document.createTextNode(text.slice(from)));
+  }
+  dialog.addEventListener('close',()=>{ if (dialog.returnValue==='show' && pending) {setRevealText(pending.target,pending.text); pending.target.hidden=false;pending.button.setAttribute('aria-expanded','true');} pending=null; });
   form.addEventListener('submit',async event=>{
     event.preventDefault(); const submit=form.querySelector('button')!; submit.disabled=true; status.textContent='ページを開いています…';
     const secret=password.value;
@@ -78,6 +108,15 @@
   .question-nav {display:flex;flex-wrap:wrap;gap:16px;margin-block:24px;}
   .puzzle-question {margin-block:40px;scroll-margin-top:110px;}
   .puzzle-question img {display:block;width:100%;height:auto;max-height:none;border-radius:8px;}
+  .answer-form {padding:20px;margin-top:20px;border:1px solid var(--line);border-radius:10px;}
+  .answer-form label {display:block;margin-bottom:10px;font-weight:600;}
+  .answer-row {display:flex;gap:12px;flex-wrap:wrap;}
+  .answer-row input {flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--white);color:var(--ink);}
+  .answer-result {margin:12px 0 0;line-height:1.8;}
+  .answer-result:empty {margin:0;}
+  .answer-result[data-correct=true] {color:#1d683d;font-weight:700;}
+  .answer-result[data-correct=false] {color:#9a3e2f;}
+  .reveal-text a {text-decoration:underline;text-underline-offset:3px;}
   .reveal-controls {display:grid;gap:12px;margin-top:20px;}
   .reveal-text {padding:20px;background:#edf1e6;border-radius:8px;white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;}
   #puzzle-confirm {width:min(440px,calc(100% - 36px));padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);}
