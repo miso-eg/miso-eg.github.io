@@ -2,6 +2,7 @@
   <form id="puzzle-unlock" class="unlock-panel">
     <label for="puzzle-password">閲覧パスワード</label>
     <div class="password-row"><input id="puzzle-password" type="password" autocomplete="off" required /><button type="submit">ページを開く</button></div>
+    <p class="unlock-note">解除状態はこのタブで1時間有効です。「ページを閉じる」で解除を終了します。</p>
     <p id="puzzle-status" role="status" aria-live="polite"></p>
   </form>
   <div id="puzzle-content" hidden><button type="button" id="puzzle-lock">ページを閉じる</button><nav aria-label="問題一覧" class="question-nav">{[1,2,3,4,5].map(n=><a href={`#question-${n}`}>問題 {n}</a>)}</nav><div id="puzzle-questions"></div></div>
@@ -82,18 +83,47 @@
     target.append(document.createTextNode(text.slice(from)));
   }
   dialog.addEventListener('close',()=>{ if (dialog.returnValue==='show' && pending) {setRevealText(pending.target,pending.text); pending.target.hidden=false;pending.button.setAttribute('aria-expanded','true');} pending=null; });
-  form.addEventListener('submit',async event=>{
-    event.preventDefault(); const submit=form.querySelector('button')!; submit.disabled=true; status.textContent='ページを開いています…';
-    const secret=password.value;
+  const sessionKey='miso-puzzle-20270102-session';
+  const unlockDuration=60*60*1000;
+  let expiresAt=0;
+  let expiryTimer:ReturnType<typeof setTimeout>|undefined;
+  function clearSession() {try {sessionStorage.removeItem(sessionKey);} catch {}}
+  function lockPage(message='') {
+    clearSession(); expiresAt=0; clearTimeout(expiryTimer);
+    pending=null; if(dialog.open) dialog.close();
+    questions.replaceChildren(); content.hidden=true; form.hidden=false; password.value=''; status.textContent=message;
+  }
+  function checkExpiry() {
+    if(expiresAt && Date.now()>=expiresAt) lockPage('解除から1時間が経過しました。もう一度パスワードを入力してください。');
+  }
+  async function unlockPage(secret:string, until:number, restoring=false) {
+    const submit=form.querySelector('button')!; submit.disabled=true; status.textContent='ページを開いています…';
     try {
       const first=await decryptQuestion(1,secret); const all=[first];
-      for (let n=2;n<=5;n++) all.push(await decryptQuestion(n,secret));
+      for(let n=2;n<=5;n++) all.push(await decryptQuestion(n,secret));
+      if(Date.now()>=until) {lockPage('解除から1時間が経過しました。もう一度パスワードを入力してください。');return;}
       questions.replaceChildren(...all.map(renderQuestion)); password.value=''; status.textContent=''; form.hidden=true; content.hidden=false;
-      document.querySelector<HTMLButtonElement>('#puzzle-lock')!.focus();
-    } catch { status.textContent='パスワードが違うか、読み込みに失敗しました。もう一度お試しください。'; }
-    finally {submit.disabled=false;}
+      expiresAt=until;
+      try {sessionStorage.setItem(sessionKey,JSON.stringify({secret,expiresAt:until}));} catch {}
+      clearTimeout(expiryTimer); expiryTimer=setTimeout(checkExpiry,Math.max(0,until-Date.now()));
+      if(!restoring) document.querySelector<HTMLButtonElement>('#puzzle-lock')!.focus();
+    } catch {
+      clearSession(); status.textContent=restoring ? '解除状態を復元できませんでした。パスワードを入力してください。' : 'パスワードが違うか、読み込みに失敗しました。もう一度お試しください。';
+    } finally {submit.disabled=false;}
+  }
+  form.addEventListener('submit',event=>{
+    event.preventDefault(); void unlockPage(password.value,Date.now()+unlockDuration);
   });
-  document.querySelector('#puzzle-lock')!.addEventListener('click',()=>{questions.replaceChildren(); content.hidden=true;form.hidden=false;password.value='';password.focus();});
+  document.querySelector('#puzzle-lock')!.addEventListener('click',()=>{lockPage();password.focus();});
+  document.addEventListener('visibilitychange',checkExpiry);
+  window.addEventListener('pageshow',checkExpiry);
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(sessionKey)||'null');
+    if(saved && typeof saved.secret==='string' && Number.isFinite(saved.expiresAt) && saved.expiresAt>Date.now() && saved.expiresAt<=Date.now()+unlockDuration) {
+      void unlockPage(saved.secret,saved.expiresAt,true);
+    } else {clearSession();}
+  } catch {clearSession();}
+
   }
 </script>
 <style is:global>
